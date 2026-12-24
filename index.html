@@ -1,3 +1,172 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lelelilo Pane</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;gap:12px;text-align:center;background:#14110e;color:#efe6d6;font:18px system-ui,sans-serif}p{margin:0;opacity:.7}</style></head>
-<body><h1>Lelelilo Pane</h1><p>Time runs only where the glass is clear.</p><p>Still being sewn. Coming soon.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#5f7390">
+<meta name="description" content="Lelelilo Pane: Time runs only where the glass is clear.">
+<meta name="author" content="lelelilo.com">
+<title>Lelelilo Pane</title>
+<meta name="game-orientation" content="portrait">
+<meta property="og:title" content="Lelelilo Pane">
+<meta property="og:description" content="Time runs only where the glass is clear.">
+<meta property="og:image" content="og.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pane">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --breath: #66799a; --dark: #16213d; --pale: #dfe8f2; --lamp: #ffb45e;
+    --top: env(safe-area-inset-top, 0px); --foot: env(safe-area-inset-bottom, 0px); }
+  html, body { margin: 0; height: 100%; background: var(--breath); color: var(--pale); overflow: hidden; overscroll-behavior: none; }
+  body { font: 500 16px ui-rounded, 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  canvas#lelelilo { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+  #safe { position: fixed; visibility: hidden; pointer-events: none; padding: var(--top) 0 var(--foot); }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; box-sizing: border-box;
+    padding: max(24px, var(--top)) max(20px, env(safe-area-inset-right)) max(24px, var(--foot)) max(20px, env(safe-area-inset-left));
+    background:
+      radial-gradient(60% 26% at 72% 70%, rgb(255 178 96 / .34), transparent),
+      radial-gradient(44% 18% at 20% 56%, rgb(255 178 96 / .16), transparent),
+      linear-gradient(#5b7199, #7386a6 46%, #8d8f9d 78%, #7d879c);
+    text-align: center; transition: opacity .6s ease; z-index: 2; }
+  .screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .screen.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+  .screen.hidden { display: none; }
+  .name { width: min(86vw, 420px); height: auto; margin-top: -12vh; overflow: visible; }
+  .name path { fill: none; stroke: url(#behind); stroke-width: .27; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 700; letter-spacing: .01em; color: #fff; }
+  p { margin: 0; max-width: 32em; line-height: 1.5; user-select: text; -webkit-user-select: text; }
+  .browsers { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 30em; }
+  .browsers a { color: #fff; background: rgb(22 33 61 / .72); text-decoration: none; padding: 14px 18px; border-radius: 24px; font-weight: 700; }
+  .err { font: 500 13px ui-monospace, monospace; color: var(--pale); background: rgb(22 33 61 / .55); white-space: pre-wrap; max-width: min(90vw, 900px); max-height: 34vh; overflow: auto; text-align: left; padding: 12px 14px; border-radius: 8px; user-select: text; -webkit-user-select: text; }
+  .help { max-width: 32em; text-align: left; padding: 12px 16px; background: rgb(22 33 61 / .45); border-radius: 8px; font-size: 14px; line-height: 1.5; }
+  .help.hidden { display: none; }
+  .help ol { margin: 6px 0 0; padding-left: 20px; }
+  code { font: 600 13px ui-monospace, monospace; }
+  .away { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #fullscreen-note { position: fixed; left: 50%; bottom: max(20px, var(--foot)); transform: translateX(-50%); z-index: 3; padding: 12px 18px;
+    border-radius: 999px; background: rgb(22 33 61 / .82); color: #fff; font-size: 14px; white-space: nowrap; }
+  .studio { position: absolute; bottom: max(14px, var(--foot)); left: 50%; transform: translateX(-50%); padding: 16px;
+    font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--dark); text-decoration: none; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { .screen, .screen.gone { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="lelelilo" tabindex="0" aria-label="Lelelilo Pane: wipe the fogged glass, and time runs behind it"></canvas>
+<div id="safe"></div>
+<div class="screen" id="loading">
+  <svg class="name" viewBox="0 -.6 9 5.4" role="img" aria-label="Lelelilo Pane">
+    <defs><linearGradient id="behind" gradientUnits="userSpaceOnUse" x1="0" y1="-.5" x2="1.4" y2="5">
+      <stop offset="0" stop-color="#1a2a4e"/><stop offset=".45" stop-color="#22264a"/><stop offset=".72" stop-color="#5a3040"/><stop offset="1" stop-color="#c8793a"/></linearGradient></defs>
+    <g id="written" data-name="M0.80 -0.51L0.78 -0.36L0.76 -0.15L0.73 0.11L0.71 0.36L0.69 0.56L0.66 0.75L0.63 0.97L0.61 1.19L0.59 1.37L0.61 1.50L0.66 1.56L0.75 1.58L0.85 1.59L0.95 1.58L1.04 1.57L1.14 1.57L1.26 1.56L1.37 1.54L1.48 1.53L1.54 1.52M2.04 0.91L2.10 0.90L2.20 0.89L2.31 0.89L2.42 0.87L2.51 0.85L2.59 0.83L2.68 0.79L2.77 0.74L2.84 0.70L2.87 0.65L2.84 0.57L2.78 0.47L2.70 0.37L2.61 0.29L2.54 0.26L2.45 0.28L2.34 0.34L2.23 0.43L2.13 0.53L2.06 0.62L2.02 0.73L2.00 0.86L1.98 1.01L1.99 1.14L2.01 1.24L2.05 1.33L2.13 1.41L2.22 1.48L2.31 1.53L2.39 1.56L2.48 1.53L2.59 1.48L2.70 1.40L2.80 1.34L2.86 1.30M3.44 -0.48L3.43 -0.33L3.42 -0.10L3.41 0.16L3.39 0.42L3.38 0.62L3.38 0.81L3.36 1.00L3.36 1.20L3.36 1.37L3.37 1.48L3.40 1.55L3.45 1.59L3.51 1.62L3.56 1.63L3.59 1.64M4.04 0.90L4.10 0.89L4.20 0.89L4.32 0.88L4.43 0.87L4.51 0.85L4.59 0.82L4.68 0.78L4.77 0.74L4.84 0.69L4.86 0.64L4.84 0.57L4.77 0.47L4.69 0.36L4.60 0.28L4.52 0.25L4.43 0.27L4.33 0.34L4.22 0.42L4.12 0.52L4.06 0.61L4.02 0.72L4.00 0.86L3.99 1.00L4.00 1.14L4.02 1.24L4.07 1.32L4.15 1.40L4.24 1.47L4.34 1.53L4.42 1.55L4.51 1.53L4.62 1.47L4.72 1.40L4.82 1.33L4.88 1.29M5.55 -0.54L5.54 -0.39L5.52 -0.16L5.49 0.11L5.47 0.36L5.45 0.57L5.44 0.75L5.42 0.95L5.40 1.14L5.40 1.31L5.40 1.43L5.43 1.50L5.48 1.54L5.54 1.56L5.59 1.57L5.62 1.58M6.24 0.36L6.23 0.47L6.22 0.62L6.20 0.81L6.19 0.98L6.18 1.12L6.18 1.23L6.19 1.36L6.20 1.47L6.21 1.57L6.22 1.64M6.31 -0.21L6.31 -0.21M6.94 -0.61L6.93 -0.46L6.92 -0.23L6.91 0.03L6.90 0.29L6.89 0.50L6.88 0.68L6.87 0.88L6.86 1.07L6.86 1.24L6.87 1.35L6.91 1.42L6.96 1.46L7.02 1.49L7.07 1.50L7.10 1.51M8.05 0.36L7.98 0.40L7.87 0.46L7.75 0.54L7.65 0.63L7.58 0.72L7.55 0.83L7.53 0.98L7.52 1.14L7.53 1.29L7.56 1.40L7.61 1.47L7.69 1.55L7.78 1.61L7.88 1.65L7.96 1.66L8.05 1.63L8.15 1.57L8.26 1.49L8.36 1.40L8.42 1.32L8.46 1.21L8.48 1.07L8.48 0.91L8.47 0.77L8.44 0.67L8.38 0.59L8.28 0.51L8.16 0.45L8.06 0.39L7.99 0.36M2.00 4.00L2.02 3.86L2.03 3.65L2.05 3.41L2.07 3.16L2.09 2.96L2.10 2.76L2.10 2.52L2.11 2.28L2.13 2.08L2.17 1.95L2.25 1.88L2.38 1.86L2.51 1.86L2.65 1.89L2.75 1.92L2.83 1.98L2.93 2.06L3.01 2.17L3.07 2.27L3.10 2.36L3.08 2.46L3.02 2.58L2.95 2.70L2.86 2.81L2.77 2.88L2.66 2.93L2.52 2.96L2.36 2.98L2.22 3.00L2.14 3.01M4.37 2.84L4.32 2.81L4.25 2.76L4.16 2.70L4.07 2.66L3.99 2.66L3.91 2.69L3.80 2.75L3.68 2.84L3.58 2.93L3.52 3.02L3.48 3.13L3.46 3.26L3.44 3.41L3.45 3.54L3.46 3.64L3.50 3.73L3.57 3.81L3.64 3.88L3.72 3.94L3.80 3.96L3.88 3.94L3.98 3.90L4.08 3.83L4.17 3.74L4.24 3.64L4.29 3.48L4.33 3.23L4.37 2.97L4.39 2.77L4.41 2.68L4.40 2.75L4.37 2.94L4.34 3.17L4.31 3.40L4.30 3.57L4.32 3.67L4.35 3.76L4.39 3.85L4.43 3.91L4.45 3.96M4.96 2.79L4.95 2.87L4.95 3.00L4.94 3.14L4.93 3.29L4.92 3.41L4.92 3.55L4.91 3.73L4.90 3.90L4.89 4.02L4.89 4.06L4.89 3.99L4.90 3.83L4.91 3.63L4.93 3.43L4.96 3.28L5.01 3.17L5.09 3.04L5.18 2.92L5.27 2.83L5.35 2.79L5.42 2.80L5.50 2.85L5.58 2.93L5.65 3.02L5.69 3.13L5.71 3.28L5.71 3.50L5.69 3.73L5.68 3.93L5.67 4.06M6.25 3.30L6.31 3.29L6.41 3.29L6.53 3.28L6.64 3.27L6.72 3.25L6.80 3.22L6.89 3.18L6.98 3.14L7.05 3.09L7.07 3.04L7.05 2.97L6.98 2.87L6.90 2.76L6.81 2.68L6.73 2.65L6.64 2.67L6.54 2.74L6.43 2.82L6.33 2.92L6.27 3.01L6.23 3.12L6.21 3.26L6.20 3.40L6.21 3.54L6.23 3.64L6.28 3.72L6.36 3.80L6.45 3.87L6.55 3.93L6.63 3.95L6.72 3.93L6.83 3.87L6.93 3.80L7.03 3.73L7.09 3.69"></g>
+  </svg>
+  <span class="away" role="status" id="status">Loading</span>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-pane" target="_blank" rel="noopener">lelelilo.com</a>
+</div>
+<div class="screen hidden" id="unsupported">
+  <h1>This browser can't open the game</h1>
+  <p>Lelelilo Pane needs <b>WebGPU</b>, which this browser doesn't offer yet. It works in these:</p>
+  <div class="browsers">
+    <a href="https://www.google.com/chrome/" rel="noopener">Chrome for Android and desktop</a>
+    <a href="https://www.microsoft.com/edge" rel="noopener">Edge</a>
+    <a href="https://www.apple.com/safari/" rel="noopener">Safari 26 on iPhone, iPad and Mac</a>
+  </div>
+  <div class="help hidden" id="linux-help"></div>
+  <p id="why" style="font-size:13px"></p>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-pane" target="_blank" rel="noopener">lelelilo.com</a>
+</div>
+<div class="screen hidden" id="failed">
+  <h1>The game could not start</h1>
+  <p>Something went wrong while starting. Trying again usually helps.</p>
+  <div class="browsers"><a href="." id="again">Try again</a></div>
+  <div class="err" id="errtext"></div>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-pane" target="_blank" rel="noopener">lelelilo.com</a>
+</div>
+<script type="module" src="mobile.js?v=770e821"></script>
+<script type="module">
+  const BUILD = '770e821';
+  window.__lelelilo_build = BUILD;
+  const $ = id => document.getElementById(id);
+  const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
+  const fail = e => { console.error(e); $('errtext').textContent = String(e && e.message || e); show('failed'); $('failed').classList.remove('gone'); };
+  $('again').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+  const lines = $('written').dataset.name.split('M').slice(1).map(d => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M' + d); $('written').append(p);
+    return { p, long: p.getTotalLength() };
+  });
+  const all = lines.reduce((n, l) => n + l.long, 0);
+  let want = 0, seen = 0;
+  const write = k => {
+    let left = k * all;
+    for (const { p, long } of lines) {
+      const now = Math.max(0, Math.min(long, left)); left -= long;
+      p.style.strokeDasharray = `${now} ${long + 1}`; p.style.visibility = now > 0 ? 'visible' : 'hidden';
+    }
+  };
+  write(0);
+  const drawing = setInterval(() => { if (seen < want) write(seen = Math.min(want, seen + Math.max(0.008, (want - seen) * 0.12))); }, 16);
+  const setProgress = k => { want = Math.max(want, Math.min(1, k)); };
+  const LINUX = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  const linuxHelp = () => `<b>On Linux</b>, WebGPU is still switched off by default. In Chrome, Chromium, Brave or Edge:
+    <ol><li>Open <code>chrome://flags</code> and set <b>Unsafe WebGPU Support</b> to Enabled,</li>
+    <li><b>Vulkan</b> to Enabled,</li><li><b>Preferred Ozone platform</b> to X11,</li><li>then relaunch the browser.</li></ol>`;
+  async function hasWebGPU() {
+    if (!navigator.gpu) return 'This browser has no WebGPU.';
+    try { const a = await navigator.gpu.requestAdapter(); return a ? null : 'WebGPU is present but found no usable graphics adapter.'; }
+    catch (e) { return 'WebGPU could not start: ' + e.message; }
+  }
+  const come = {};
+  async function bring(name, told) {
+    let res;
+    for (let n = 0; ; n++) {
+      try { res = await fetch(`./pkg/${name}?v=${BUILD}`); if (res.ok || n > 1) break; } catch (e) { if (n > 1) throw e; }
+      await new Promise(r => setTimeout(r, 600 * (n + 1)));
+    }
+    if (!res.ok) throw new Error(`Could not download the game (${res.status})`);
+    const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); got += value.length;
+      if (told) { come[name] = total ? got / total : Math.min(0.9, got / 1e6); setProgress((come[told[0]] || 0) * 0.5 + (come[told[1]] || 0) * 0.42); }
+    }
+    return new Blob(parts);
+  }
+  (async () => {
+    const why = await hasWebGPU();
+    if (why) {
+      $('why').textContent = why;
+      if (LINUX) { $('linux-help').innerHTML = linuxHelp(); $('linux-help').classList.remove('hidden'); }
+      show('unsupported'); return;
+    }
+    try {
+      addEventListener('lelelilo-error', e => fail(e.detail));
+      addEventListener('lelelilo-ready', () => {
+        setProgress(1); $('status').textContent = 'Ready';
+        setTimeout(() => { $('loading').classList.add('gone'); clearInterval(drawing); }, 260);
+        $('lelelilo').focus();
+      }, { once: true });
+      const both = ['pane_bg.wasm', 'first.bin'];
+      const [game, wasm, first] = await Promise.all([import(`./pkg/pane.js?v=${BUILD}`), bring(both[0], both), bring(both[1], both),
+        import(`./sound.js?v=${BUILD}`).catch(e => console.warn('no sound', e))]);
+      await game.default({ module_or_path: new Response(wasm, { headers: { 'Content-Type': 'application/wasm' } }) });
+      const hand = async blob => game.pack(new Uint8Array(await blob.arrayBuffer()));
+      await hand(first);
+      const measure = () => { const s = getComputedStyle($('safe')); game.covered(parseFloat(s.paddingTop) || 0, parseFloat(s.paddingBottom) || 0); };
+      measure();
+      for (const type of ['resize', 'orientationchange']) addEventListener(type, () => { measure(); setTimeout(measure, 400); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') game.away(); });
+      addEventListener('pagehide', () => game.away());
+      for (const type of ['pointerup', 'touchend', 'keydown']) addEventListener(type, () => window.__pane_sound?.start(), { passive: true });
+      await hand(await bring('rest.bin'));
+      window.__lelelilo_all = true;
+    } catch (e) { fail(e); }
+  })();
+</script>
+</body>
+</html>
