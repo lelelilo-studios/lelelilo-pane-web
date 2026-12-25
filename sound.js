@@ -4,11 +4,11 @@ export const CUE = {
   BallRolls: 19, BallBreaks: 20, Bell: 21, CoachmanSeen: 22, CoachmanTouches: 23, Friend: 24, Held: 25, Freed: 26, Waits: 27,
   Relit: 28, Home: 29, Out: 30, Touch: 31, Breath: 32, Tap: 33, Star1: 34, Star2: 35, Star3: 36, Gift: 37, Page: 38, Letter: 39,
   Unlock: 40, No: 41, Dab: 42, RamPaws: 43, RamCharges: 44, RamBreaks: 45, Stumbles: 46, HoistStarts: 47, HoistStops: 48,
-  StormRises: 49, StormBreaks: 50,
+  StormRises: 49, StormBreaks: 50, Tugs: 51, Slips: 52, StormCracks: 53,
 };
 export const KNOB = {
   Finger: 0, FingerX: 1, Press: 2, Wet: 3, Breath: 4, Wind: 5, Clear: 6, Flame: 7, Danger: 8, Music: 9, Effects: 10, Voice: 11,
-  Mute: 12, Pause: 13, Outside: 14,
+  Mute: 12, Pause: 13, Outside: 14, Snow: 15,
 };
 export const SCENE = { Silence: 0, Title: 1, House: 2, Lane: 3, Canal: 4, Roofs: 5, Station: 6, Fair: 7, Storm: 8, Home: 9, Out: 10 };
 const PARTS = 6;
@@ -66,6 +66,7 @@ export function scene(id) {
   now.gates.clear();
   now.knobs.delete(KNOB.Danger);
   now.knobs.delete(KNOB.Flame);
+  now.knobs.delete(KNOB.Snow);
   tell(3, n);
 }
 export function say(id, x = 0.5) {
